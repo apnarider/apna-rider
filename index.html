@@ -6,27 +6,28 @@
   <title>Apna Rider — Fast Grocery Delivery</title>
   <style>
     :root {
-      --primary: #d70f64;
-      --primary-dark: #b00c51;
-      --bg: #f7f7f7;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-soft: #ecfdf5;
+      --bg: #f6f8f7;
       --card: #ffffff;
-      --text: #1f2937;
+      --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
 
     /* Header */
     .header {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
       padding: 14px 16px 12px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 10px rgba(4, 120, 87, 0.22);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
@@ -36,7 +37,7 @@
       padding: 5px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .search-box {
@@ -47,6 +48,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
     .search-box input {
       border: none;
@@ -70,6 +72,7 @@
       overflow-x: auto;
       padding: 10px 14px;
       scrollbar-width: none;
+      align-items: center;
     }
     .cats::-webkit-scrollbar { display: none; }
     .cat-btn {
@@ -84,9 +87,15 @@
       cursor: pointer;
     }
     .cat-btn.active {
-      background: #fdf2f8;
+      background: var(--primary-soft);
       border-color: var(--primary);
-      color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .cat-btn.custom-pill {
+      border-style: dashed;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: #f0fdf4;
     }
 
     /* Grid */
@@ -100,7 +109,7 @@
       background: var(--card);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #f0f0f0;
+      border: 1px solid #eef2f0;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
       display: flex;
       flex-direction: column;
@@ -109,7 +118,7 @@
     .img-wrap {
       width: 100%;
       height: 125px;
-      background: #fafafa;
+      background: var(--primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -121,9 +130,7 @@
       height: 100%;
       object-fit: cover;
     }
-    .emoji-fallback {
-      font-size: 46px;
-    }
+    .emoji-fallback { font-size: 46px; }
     .card-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .item-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
     .item-unit { font-size: 12px; color: var(--muted); }
@@ -134,7 +141,7 @@
       margin-top: 8px;
       padding: 0 10px 10px;
     }
-    .price { font-size: 14px; font-weight: 800; color: var(--text); }
+    .price { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
 
     .add-btn {
       background: var(--primary);
@@ -153,7 +160,7 @@
     .qty-box {
       display: flex;
       align-items: center;
-      background: #fdf2f8;
+      background: var(--primary-soft);
       border: 1px solid var(--primary);
       border-radius: 8px;
       overflow: hidden;
@@ -161,7 +168,7 @@
     .qty-box button {
       background: none;
       border: none;
-      color: var(--primary);
+      color: var(--primary-dark);
       font-weight: 800;
       width: 26px;
       height: 28px;
@@ -179,7 +186,7 @@
     .state-msg {
       text-align: center;
       color: var(--muted);
-      padding: 50px 20px;
+      padding: 40px 20px;
       font-size: 14px;
       line-height: 1.5;
     }
@@ -192,21 +199,21 @@
       right: 14px;
       max-width: 692px;
       margin: 0 auto;
-      background: var(--primary);
+      background: var(--primary-dark);
       color: #fff;
       border-radius: 12px;
       padding: 13px 16px;
       display: none;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 6px 20px rgba(215, 15, 100, 0.35);
+      box-shadow: 0 6px 20px rgba(4, 120, 87, 0.35);
       z-index: 200;
       cursor: pointer;
     }
     .cart-bar.show { display: flex; }
     .cart-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
     .cart-count {
-      background: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.22);
       width: 26px;
       height: 26px;
       border-radius: 6px;
@@ -215,9 +222,9 @@
       justify-content: center;
       font-size: 13px;
     }
-    .cart-total { font-size: 15px; font-weight: 800; }
+    .cart-total { font-size: 14px; font-weight: 800; text-align: right; }
 
-    /* Checkout Modal */
+    /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -234,7 +241,7 @@
       margin: 0 auto;
       border-radius: 18px 18px 0 0;
       padding: 18px 16px 24px;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
     }
     .modal-head {
@@ -243,7 +250,7 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    .modal-head h3 { font-size: 17px; }
+    .modal-head h3 { font-size: 17px; color: var(--primary-dark); }
     .close-btn {
       background: #f3f4f6;
       border: none;
@@ -257,14 +264,44 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 14px;
-      background: #fafafa;
+      margin-bottom: 12px;
+      background: var(--primary-soft);
       font-size: 13px;
     }
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 4px 0;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .summary-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .inline-custom-btn {
+      width: 100%;
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px dashed var(--primary);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
     }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
@@ -278,7 +315,7 @@
     }
     .wa-btn {
       width: 100%;
-      background: #16a34a;
+      background: var(--primary);
       color: #fff;
       border: none;
       padding: 14px;
@@ -287,6 +324,26 @@
       font-weight: 800;
       cursor: pointer;
       margin-top: 6px;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+    }
+    .clear-btn {
+      width: 100%;
+      background: transparent;
+      color: #dc2626;
+      border: none;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .note-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -298,7 +355,7 @@
         <div class="brand">Apna Rider</div>
         <div class="loc">Anbar • Shah Mansoor • Swabi</div>
       </div>
-      <div class="badge">Fast Delivery</div>
+      <div class="badge">Home Delivery</div>
     </div>
     <div class="search-box">
       <span>🔍</span>
@@ -309,6 +366,7 @@
   <div class="cats-wrap">
     <div class="cats" id="catTabs">
       <button class="cat-btn active" onclick="selectCategory('All')">All</button>
+      <button class="cat-btn custom-pill" onclick="openCustomModal()">+ Custom Item</button>
     </div>
   </div>
 
@@ -325,6 +383,31 @@
     <div class="cart-total" id="cartTotal">Rs. 0</div>
   </div>
 
+  <!-- Custom Item Modal -->
+  <div class="modal-bg" id="customModalBg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Custom Item Add Karein</h3>
+        <button class="close-btn" onclick="closeCustomModal()">×</button>
+      </div>
+      <div class="field">
+        <label>Cheez ka Naam</label>
+        <input type="text" id="customName" placeholder="e.g. Dhaniya gaddi, Panadol strip, Special masala" />
+      </div>
+      <div class="field">
+        <label>Quantity / Unit / Detail</label>
+        <input type="text" id="customUnit" placeholder="e.g. 1 kg, packet, Rs. 100 wali" />
+      </div>
+      <div class="field">
+        <label>Quantity</label>
+        <input type="number" id="customQty" value="1" min="1" step="1" />
+      </div>
+      <button class="wa-btn" onclick="addCustomItem()">Order Mein Shamil Karein</button>
+      <div class="note-hint">Custom item ka rate confirmation ke waqt WhatsApp par bataya jayega.</div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
   <div class="modal-bg" id="modalBg">
     <div class="modal">
       <div class="modal-head">
@@ -332,6 +415,7 @@
         <button class="close-btn" onclick="closeCheckout()">×</button>
       </div>
       <div class="summary-list" id="summaryList"></div>
+      <button class="inline-custom-btn" onclick="closeCheckout(); openCustomModal();">+ Koi aur custom cheez add karni hai?</button>
 
       <div class="field">
         <label>Aapka Naam</label>
@@ -349,7 +433,8 @@
         <label>Full Address / Landmark</label>
         <textarea id="custAddress" rows="2" placeholder="Gali number, ghar ya kareebi masjid/dukaan"></textarea>
       </div>
-      <button class="wa-btn" onclick="sendWhatsApp()">WhatsApp par Order Bhejein</button>
+      <a class="wa-btn" id="waLink" href="#" onclick="return handleWhatsAppClick(event)">WhatsApp par Order Bhejein</a>
+      <button class="clear-btn" onclick="clearCart()">Order List Clear Karein</button>
     </div>
   </div>
 
@@ -359,7 +444,26 @@
 
     let products = [];
     let cart = {};
+    let customItems = [];
     let activeCategory = "All";
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeImageUrl(url) {
+      try {
+        const parsed = new URL(String(url || "").trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
 
     function getEmoji(name, cat) {
       const s = (name + " " + cat).toLowerCase();
@@ -407,7 +511,7 @@
         const text = await res.text();
         const rows = parseCSV(text);
         if (rows.length < 2) {
-          stateMsg.textContent = "Abhi koi item ya rate show nahi ho raha. Google Sheet mein price daal kar refresh karein.";
+          stateMsg.textContent = "Abhi koi item ya rate show nahi ho raha. Lekin aap upar '+ Custom Item' se apni cheez add kar sakte hain.";
           return;
         }
         const headers = rows[0].map(h => h.toLowerCase().trim());
@@ -422,28 +526,32 @@
           const price = parseFloat((r[idxPrice] || "").replace(/[^0-9.]/g, ""));
           const category = (r[idxCat] || "General").trim();
           const unit = (r[idxUnit] || "").trim();
-          const image = idxImg >= 0 ? (r[idxImg] || "").trim() : "";
+          const rawImg = idxImg >= 0 ? (r[idxImg] || "").trim() : "";
+          const image = isSafeImageUrl(rawImg) ? rawImg : "";
           return { id: i, name, category, unit, price, image };
         }).filter(p => p.name && !isNaN(p.price) && p.price > 0);
 
         if (!products.length) {
-          stateMsg.textContent = "Abhi koi item ya rate show nahi ho raha. Google Sheet mein price daal kar refresh karein.";
+          stateMsg.textContent = "Abhi koi item ya rate show nahi ho raha. Lekin aap upar '+ Custom Item' se apni cheez add kar sakte hain.";
           return;
         }
 
         renderCategories();
         renderGrid();
-      } catch (e) {
-        stateMsg.textContent = "Sheet load nahi hui. Check karein ke Google Sheet public/published hai.";
+      } catch {
+        stateMsg.textContent = "Sheet load nahi hui. Aap '+ Custom Item' se apni cheez add kar ke order bhej sakte hain.";
       }
     }
 
     function renderCategories() {
       const cats = ["All", ...new Set(products.map(p => p.category))];
       const wrap = document.getElementById("catTabs");
-      wrap.innerHTML = cats.map(c =>
-        `<button class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
-      ).join("");
+      const pills = cats.map(c => {
+        const safeC = escapeHTML(c);
+        return `<button class="cat-btn ${c === activeCategory ? 'active' : ''}" data-cat="${safeC}" onclick="selectCategory(this.dataset.cat)">${safeC}</button>`;
+      });
+      pills.push(`<button class="cat-btn custom-pill" onclick="openCustomModal()">+ Custom Item</button>`);
+      wrap.innerHTML = pills.join("");
     }
 
     function selectCategory(cat) {
@@ -466,7 +574,7 @@
       if (!filtered.length) {
         grid.innerHTML = "";
         stateMsg.style.display = "block";
-        stateMsg.textContent = "Is search mein koi item nahi mila.";
+        stateMsg.innerHTML = `Is search mein koi item nahi mila.<br><button class="cat-btn custom-pill" style="margin-top:10px;" onclick="openCustomModal()">+ Custom Item Add Karein</button>`;
         return;
       }
 
@@ -474,8 +582,11 @@
       grid.innerHTML = filtered.map(p => {
         const qty = cart[p.id] || 0;
         const emoji = getEmoji(p.name, p.category);
+        const safeName = escapeHTML(p.name);
+        const safeUnit = escapeHTML(p.unit || p.category);
+        const safeImg = escapeHTML(p.image);
         const media = p.image
-          ? `<img src="${p.image}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="emoji-fallback" style="display:none;">${emoji}</div>`
+          ? `<img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" /><div class="emoji-fallback" style="display:none;">${emoji}</div>`
           : `<div class="emoji-fallback">${emoji}</div>`;
 
         const control = qty === 0
@@ -491,8 +602,8 @@
             <div>
               <div class="img-wrap">${media}</div>
               <div class="card-body">
-                <div class="item-name">${p.name}</div>
-                <div class="item-unit">${p.unit || p.category}</div>
+                <div class="item-name">${safeName}</div>
+                <div class="item-unit">${safeUnit}</div>
               </div>
             </div>
             <div class="card-footer">
@@ -504,79 +615,14 @@
       }).join("");
     }
 
-    function updateQty(id, delta) {
-      const next = (cart[id] || 0) + delta;
-      if (next <= 0) delete cart[id];
-      else cart[id] = next;
-      updateCartBar();
-      renderGrid();
+    function openCustomModal() {
+      document.getElementById("customModalBg").classList.add("show");
+      document.getElementById("customName").focus();
     }
 
-    function updateCartBar() {
-      let count = 0, total = 0;
-      for (const id in cart) {
-        const p = products.find(x => x.id == id);
-        if (p) {
-          count += cart[id];
-          total += p.price * cart[id];
-        }
-      }
-      document.getElementById("cartCount").textContent = count;
-      document.getElementById("cartTotal").textContent = "Rs. " + total;
-      document.getElementById("cartBar").classList.toggle("show", count > 0);
+    function closeCustomModal() {
+      document.getElementById("customModalBg").classList.remove("show");
     }
 
-    function openCheckout() {
-      let total = 0;
-      const rows = [];
-      for (const id in cart) {
-        const p = products.find(x => x.id == id);
-        if (!p) continue;
-        const sub = p.price * cart[id];
-        total += sub;
-        rows.push(`<div class="summary-row"><span>${p.name} × ${cart[id]}</span><strong>Rs. ${sub}</strong></div>`);
-      }
-      rows.push(`<div class="summary-row" style="border-top:1px solid #e5e7eb;margin-top:6px;padding-top:6px;"><strong>Total</strong><strong>Rs. ${total}</strong></div>`);
-      document.getElementById("summaryList").innerHTML = rows.join("");
-      document.getElementById("modalBg").classList.add("show");
-    }
-
-    function closeCheckout() {
-      document.getElementById("modalBg").classList.remove("show");
-    }
-
-    function sendWhatsApp() {
-      const name = document.getElementById("custName").value.trim() || "Customer";
-      const area = document.getElementById("custArea").value;
-      const address = document.getElementById("custAddress").value.trim() || "Not provided";
-
-      let lines = [], total = 0, i = 1;
-      for (const id in cart) {
-        const p = products.find(x => x.id == id);
-        if (!p) continue;
-        const sub = p.price * cart[id];
-        total += sub;
-        lines.push(`${i}. ${p.name} (${p.unit || ""}) x ${cart[id]} = Rs. ${sub}`);
-        i++;
-      }
-
-      const msg = [
-        `*Assalam o Alaikum Apna Rider!*`,
-        ``,
-        `*Mera Order:*`,
-        ...lines,
-        ``,
-        `*Total: Rs. ${total}*`,
-        `*Naam:* ${name}`,
-        `*Area:* ${area}`,
-        `*Address:* ${address}`
-      ].join("\n");
-
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    document.getElementById("searchInput").addEventListener("input", renderGrid);
-    loadProducts();
-  </script>
-</body>
-</html>
+    function addCustomItem() {
+      con
