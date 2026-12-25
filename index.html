@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apna Rider — Live Grocery Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-28">
+
+  <!-- Header -->
+  <header class="bg-emerald-600 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Apna Rider</h1>
+        <p class="text-xs text-emerald-100">Anbar • Shah Mansoor • Swabi</p>
+      </div>
+      <span id="live-badge" class="text-[11px] bg-emerald-700 px-2.5 py-1 rounded-full font-medium">
+        Loading...
+      </span>
+    </div>
+    <!-- Search -->
+    <div class="max-w-md mx-auto px-4 pb-3">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Search ghee, cheeni, tamatar, milk..."
+        class="w-full px-3.5 py-2 rounded-lg text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300"
+      />
+    </div>
+  </header>
+
+  <!-- Category Tabs -->
+  <div class="max-w-md mx-auto px-4 pt-3 sticky top-[104px] z-20 bg-slate-50/95 backdrop-blur">
+    <div id="categoryTabs" class="flex gap-2 overflow-x-auto hide-scroll pb-2"></div>
+  </div>
+
+  <!-- Product List -->
+  <main class="max-w-md mx-auto px-4 pt-2 space-y-2.5" id="productList"></main>
+
+  <!-- Sticky Cart Bar -->
+  <div id="cartBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-lg">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <p class="text-xs text-slate-500"><span id="cartCount">0</span> items selected</p>
+        <p class="text-lg font-bold text-slate-900">Rs. <span id="cartTotal">0</span></p>
+      </div>
+      <button
+        onclick="openCheckout()"
+        class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow"
+      >
+        Checkout →
+      </button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold text-slate-900">Confirm Order</h2>
+        <button onclick="closeCheckout()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <div id="orderSummary" class="bg-slate-50 rounded-xl p-3 mb-4 text-sm space-y-1.5 border border-slate-100"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Aapka Naam *</label>
+          <input id="custName" type="text" placeholder="e.g. Ali Khan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Area *</label>
+          <select id="custArea" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            <option value="Anbar">Anbar</option>
+            <option value="Shah Mansoor">Shah Mansoor</option>
+            <option value="Swabi">Swabi</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Mukammal Address / Nishani *</label>
+          <textarea id="custAddress" rows="2" placeholder="Gali number, masjid ya mashhoor jagah..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+        </div>
+      </div>
+
+      <button
+        onclick="sendToWhatsApp()"
+        class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold py-3 rounded-xl text-sm shadow"
+      >
+        Send Order on WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "923705070988";
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1ZJXbnYkce1JCc-9pfZFjrmjcJ12-vcl3mrqACTlIRvM/export?format=csv&gid=0";
+
+    let products = [];
+    let cart = {};
+    let activeCategory = "All";
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/^"|"$/g, ""));
+      return lines.slice(1).map((line, idx) => {
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(",");
+        const obj = { id: idx + 1 };
+        headers.forEach((h, i) => {
+          obj[h] = (cols[i] || "").trim().replace(/^"|"$/g, "");
+        });
+        obj.price = Number(obj.price) || 0;
+        return obj;
+      }).filter(item => item.name && item.price > 0 && (item.available || "yes").toLowerCase() !== "no");
+    }
+
+    async function loadProducts() {
+      const badge = document.getElementById("live-badge");
+      try {
+        const res = await fetch(GOOGLE_SHEET_CSV_URL + "&t=" + Date.now());
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        products = parsed;
+        badge.textContent = parsed.length > 0 ? "Live Rates ✓" : "Add Prices in Sheet";
+      } catch (err) {
+        badge.textContent = "Offline Mode";
+      }
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(products.map(p => p.category).filter(Boolean))];
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = cats.map(c => `
+        <button
+          onclick="setCategory('${c}')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            activeCategory === c
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50"
+          }"
+        >
+          ${c}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "All" || p.category === activeCategory;
+        const matchSearch = p.name.toLowerCase().includes(query) || (p.category || "").toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      const list = document.getElementById("productList");
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-10">Abhi koi item ya rate show nahi ho raha. Google Sheet mein price daal kar refresh karein.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const qty = cart[p.id] || 0;
+        return `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-900 truncate">${p.name}</p>
+              <p class="text-xs text-slate-500">${p.unit || "Unit pending"} • ${p.category}</p>
+              <p class="text-sm font-bold text-emerald-700 mt-0.5">Rs. ${p.price}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${qty === 0 ? `
+                <button
+                  onclick="changeQty(${p.id}, 1)"
+                  class="bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-xs px-3.5 py-1.5 rounded-lg hover:bg-emerald-600 hover:text-white transition"
+                >
+                  + Add
+                </button>
+              ` : `
+                <button onclick="changeQty(${p.id}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 font-bold text-slate-700">−</button>
+                <span class="w-5 text-center text-sm font-bold">${qty}</span>
+                <button onclick="changeQty(${p.id}, 1)" class="w-7 h-7 rounded-lg bg-emerald-600 font-bold text-white">+</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderProducts();
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let count = 0;
+      let total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = products.find(p => p.id == id);
+        if (item) {
+          count += qty;
+          total += item.price * qty;
+        }
+      }
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("cartBar").classList.toggle("hidden", count === 0);
+    }
+
+    function openCheckout() {
+      const summary = document.getElementById("orderSummary");
+      let total = 0;
+      const rows = Object.entries(cart).map(([id, qty]) => {
+        const item = products.find(p => p.id == id);
+        if (!item) return "";
+        const sub = item.price * qty;
+        total += sub;
+        return `<div class="flex justify-between"><span>${item.name} (${qty} × ${item.unit || ""})</span><span class="font-semibold">Rs. ${sub}</span></div>`;
+      }).join("");
+      summary.innerHTML = `${rows}<div class="border-t border-slate-200 pt-1.5 mt-1.5 flex justify-between font-bold text-slate-900"><span>Total Bill</span><span>Rs. ${total}</span></div>`;
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function sendToWhatsApp() {
+      const name = document.getElementById("custName").value.trim();
+      const area = document.getElementById("custArea").value;
+      const address = document.getElementById("custAddress").value.trim();
+      if (!name || !address) {
+        alert("Meherbani kar ke apna Naam aur Address darj karein.");
+        return;
+      }
+      let total = 0;
+      let lines = [];
+      let i = 1;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = products.find(p => p.id == id);
+        if (item) {
+          const sub = item.price * qty;
+          total += sub;
+          lines.push(`${i}. ${item.name} (${qty} × ${item.unit || ""}) - Rs. ${sub}`);
+          i++;
+        }
+      }
+      const msg = [
+        `*Assalam o Alaikum Apna Rider!*`,
+        ``,
+        `*Mera Order:*`,
+        ...lines,
+        ``,
+        `*Total: Rs. ${total}*`,
+        `*Naam:* ${name}`,
+        `*Area:* ${area}`,
+        `*Address:* ${address}`
+      ].join("\n");
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    loadProducts();
+  </script>
+</body>
+</html>
