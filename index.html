@@ -1,3 +1,5 @@
+window.onerror = (msg, src, line) => { document.getElementById("stateMsg").textContent = "JS Error line " + line + ": " + msg; };
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
