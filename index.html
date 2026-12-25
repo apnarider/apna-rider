@@ -1,5 +1,3 @@
-window.onerror = (msg, src, line) => { document.getElementById("stateMsg").textContent = "JS Error line " + line + ": " + msg; };
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -464,7 +462,7 @@ window.onerror = (msg, src, line) => { document.getElementById("stateMsg").textC
 
     async function loadProducts() {
       const stateMsg = document.getElementById("stateMsg");
-      try {
+      try { document.getElementById("stateMsg").textContent = "Loading sheet...";
         const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
         const text = await res.text();
         const rows = parseCSV(text);
